@@ -1,0 +1,12 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for lighthouse-role
+lighthouse_repo: "https://github.com/VKCOM/lighthouse.git"
+lighthouse_location: "/var/www/lighthouse"
+lighthouse_version: "master"
+
+# Nginx settings
+lighthouse_nginx_manage: true # Устанавливать ли Nginx (true/false)
+lighthouse_nginx_user: "www-data"
+lighthouse_nginx_port: 80
+lighthouse_nginx_server_name: "_"

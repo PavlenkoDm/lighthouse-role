@@ -1,0 +1,19 @@
+# Nginx configuration for lighthouse
+
+server {
+    listen {{ lighthouse_nginx_port }} default_server;
+    listen [::]:{{ lighthouse_nginx_port }} default_server;
+
+    server_name {{ lighthouse_nginx_server_name }};
+
+    root {{ lighthouse_location }};
+
+    location / {
+        index index.html;
+        try_files $uri $uri/ =404;
+    }
+
+    location ~ \.html$ {
+        add_header Cache-Control "max-age=3600, must-revalidate";
+    }
+}

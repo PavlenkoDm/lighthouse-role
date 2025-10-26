@@ -1,0 +1,60 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for lighthouse-role
+- name: Install prerequisites
+  ansible.builtin.apt:
+    name:
+      - nginx
+      - git
+    state: present
+    update_cache: yes
+  when: lighthouse_nginx_manage
+  tags: lighthouse
+
+- name: Remove lighthouse directory if exists
+  ansible.builtin.file:
+    path: "{{ lighthouse_location }}"
+    state: absent
+  tags: lighthouse
+
+- name: Clone lighthouse repository
+  ansible.builtin.git:
+    repo: "{{ lighthouse_repo }}"
+    dest: "{{ lighthouse_location }}"
+    version: "{{ lighthouse_version }}"
+  tags: lighthouse
+
+- name: Change lighthouse directory ownership
+  ansible.builtin.file:
+    path: "{{ lighthouse_location }}"
+    owner: "{{ lighthouse_nginx_user }}"
+    group: "{{ lighthouse_nginx_user }}"
+    recurse: yes
+  when: lighthouse_nginx_manage
+  tags: lighthouse
+
+- name: Create nginx config for lighthouse
+  ansible.builtin.template:
+    src: lighthouse-nginx.conf.j2
+    dest: /etc/nginx/sites-available/default
+    owner: root
+    group: root
+    mode: "0644"
+  notify: reload nginx
+  when: lighthouse_nginx_manage
+  tags: lighthouse
+
+- name: Test nginx configuration
+  ansible.builtin.command: nginx -t
+  register: nginx_test
+  changed_when: false
+  when: lighthouse_nginx_manage
+  tags: lighthouse
+
+- name: Ensure nginx is started and enabled
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: yes
+  when: lighthouse_nginx_manage
+  tags: lighthouse
